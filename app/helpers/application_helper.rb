@@ -7,13 +7,13 @@ module ApplicationHelper
       parsed = quote.strip
 
       # Buscamos si el bloque empieza con la sintaxis de callout: [!tipo]
-      if parsed.match(/\A<p>\s*\[!([a-zA-Z]+)\]([+-]?)(.*?)(?:<\/p>|<br>|\n)/)
+      if parsed.match(/\A<p>\s*\[! ([a-zA-Z]+)\]([+-]?)(.*?)(?:<\/p>|<br>|\n)/)
         type = $1.downcase
         title = $3.strip
         title = type.capitalize if title.blank?
 
         # Limpiamos la primera línea para dejar solo el cuerpo del contenido
-        content = parsed.sub(/\A<p>\s*\[![a-zA-Z]+\][+-]?[^\n<]*(?:<\/p>|<br>|\n)?/, "<p>")
+        content = parsed.sub(/\A<p>\s*\[! [a-zA-Z]+\][+-]?[^\n<]*(?:<\/p>|<br>|\n)?/, "<p>")
         content = "" if content == "<p>" || content == "<p></p>"
 
         config = case type
