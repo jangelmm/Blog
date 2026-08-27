@@ -1130,3 +1130,7 @@ footer { border-top: 1px solid var(--border-light); padding: 2rem 1.8rem; margin
 .callout-content p:first-child {
     margin-top: 0;
 }
+
+pre.mermaid:not([data-processed="true"]) {
+    color: transparent;
+}

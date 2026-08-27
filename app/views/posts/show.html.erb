@@ -102,19 +102,20 @@
 
 <!-- Cargar Mermaid JS desde CDN -->
 <script type="module">
-  // 1. IMPORTANTE: URL limpia, sin corchetes de markdown
   import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
   
-  // 2. Desactivamos el arranque automático para controlarlo nosotros con Turbo
+  // Detectar si el sistema o tu blog está en modo oscuro
+  const isDarkMode = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+
   mermaid.initialize({ 
     startOnLoad: false, 
-    theme: isDark ? 'dark' : 'default'
+    theme: isDarkMode ? 'dark' : 'default', /* <-- Coma agregada aquí */
     securityLevel: 'loose',
     fontFamily: 'Inter, sans-serif'
   });
   
-  // 3. Función asíncrona para buscar y dibujar los diagramas
   const renderMermaidDiagrams = async () => {
+    // Es importante buscar dentro de document por si Turbo ya modificó el DOM
     const elements = document.querySelectorAll('.mermaid');
     if (elements.length > 0) {
       try {
@@ -125,9 +126,9 @@
     }
   };
 
-  // 4. Lo ejecutamos inmediatamente para la primera vez que entras a la página
+  // Ejecución inicial
   renderMermaidDiagrams();
 
-  // 5. Lo dejamos "escuchando" para cuando navegues por el blog usando Turbo
+  // Escuchar a Turbo para futuras navegaciones sin recargar la página
   document.addEventListener('turbo:load', renderMermaidDiagrams);
 </script>
