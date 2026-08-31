@@ -4,9 +4,10 @@
 
 <% if has_folders %>
   <ul class="tree-list">
-    <% node.each do |key, value| %>
-      <% next if key == :_posts %>
-      
+    <%#Separamos las carpetas de :_posts y las ordenamos naturalmente %>
+    <% sorted_folders = node.reject { |k, _| k == :_posts }.sort_by { |k, _| k.to_s.split(/(\d+)/).map { |s| s.match?(/\d/) ? s.to_i : s.downcase } } %>
+    
+    <% sorted_folders.each do |key, value| %>
       <% base_path = local_assigns[:current_path] || params[:path].to_s %>
       <% folder_full_path = base_path.present? ? "#{base_path}/#{key}" : key %>
 
@@ -27,17 +28,20 @@
           <% end %>
         <% end %>
         
-        <%# LA MAGIA ESTÁ AQUÍ: Llamada recursiva sumando + 1 a la profundidad %>
+        <%# Llamada recursiva sumando + 1 a la profundidad %>
         <%= render partial: "tree_node", locals: { node: value, current_path: folder_full_path, depth: current_depth + 1 } %>
       </li>
     <% end %>
   </ul>
 <% end %>
 
-<%# 2. Renderizamos los ARCHIVOS (posts) de este nivel %>
+<%# 2. Renderizamos los (posts) de este nivel %>
 <% if node[:_posts].present? %>
   <div class="node-files">
-    <% node[:_posts].each do |post| %>
+    <%# Aplicamos el mismo ordenamiento natural a los títulos de los archivos %>
+    <% sorted_posts = node[:_posts].sort_by { |post| post.title.to_s.split(/(\d+)/).map { |s| s.match?(/\d/) ? s.to_i : s.downcase } } %>
+    
+    <% sorted_posts.each do |post| %>
       <div class="tree-post">
         <%= link_to post_show_path(path: post.path, slug: post.slug) do %>
           <i class="fa-brands fa-markdown file-icon"></i> <%= post.title %>
